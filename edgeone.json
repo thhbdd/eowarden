@@ -1,0 +1,16 @@
+{
+  "buildCommand": "npm run build:makers",
+  "outputDirectory": "dist",
+  "cloudFunctions": {
+    "includeFiles": ["build/makers-handler.mjs"]
+  },
+  "headers": [
+    {
+      "source": "/*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}
