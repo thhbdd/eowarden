@@ -29,11 +29,17 @@
 
 项目需要开通云函数、PostgreSQL 和 Blob。请使用**独立数据库**，[Makers 初始化脚本](./migrations/makers.sql) 会修改 `public` 模式下所有表的访问权限。
 
-### 1. 关联仓库并配置环境变量
+### 1. 关联仓库并接入 Makers PostgreSQL
 
 Fork 本仓库，在 Makers 项目中关联自己的仓库，将生产分支设为 `main`。[edgeone.json](./edgeone.json) 已指定构建命令 `npm run build:makers` 和输出目录 `dist`。
 
-绑定数据库时将别名设为 `NW_PG`，确认平台已注入 `NW_PG_URL` 和 `NW_PG_SECRET_KEY`。然后在项目设置中添加以下生产环境变量。
+eowarden 支持直接使用 Makers 托管的 PostgreSQL。云函数通过 HTTPS Data API 读写数据。流程参考 [Makers PostgreSQL 官方快速开始](https://makers.edgeone.link/document/postgresql-quick-start)。
+
+1. 在 Makers 工作空间打开「存储 → PostgreSQL」。首次使用时点击「立即申请」，审核通过后即可建库。
+2. 点击「创建数据库」，填写名称、选择地域并提交。数据库别名可选。
+3. 进入数据库详情，点击「项目绑定 → 绑定项目」，选择同一工作空间下的 eowarden 项目，将**变量前缀**从默认的 `MY_PG` 改为 `NW_PG`，然后点击「绑定」。
+
+在项目设置中确认平台已注入 `NW_PG_URL` 和 `NW_PG_SECRET_KEY`，再添加以下生产环境变量。完成第 2 节的初始化后，重新部署使配置生效。
 
 | 变量名 | 填写内容 |
 | --- | --- |

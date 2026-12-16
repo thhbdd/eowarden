@@ -29,11 +29,17 @@ This port supports manual backup export. Scheduled backups, full server restores
 
 You need a Makers project with Cloud Functions, PostgreSQL and Blob access. Use a **dedicated database**. The [Makers migration](./migrations/makers.sql) changes permissions on all tables in the `public` schema.
 
-### 1. Configure the project
+### 1. Connect the repository and Makers PostgreSQL
 
 Fork this repository and connect the fork to your Makers project. Select `main` for production. [edgeone.json](./edgeone.json) sets the build command to `npm run build:makers` and the output directory to `dist`.
 
-Bind the database with the alias `NW_PG`. Check that Makers has injected `NW_PG_URL` and `NW_PG_SECRET_KEY`. Set these additional production variables in the project settings.
+eowarden can use the PostgreSQL database managed by Makers. Cloud Functions access it through the HTTPS Data API. See the [official Makers PostgreSQL quick start](https://makers.edgeone.link/document/postgresql-quick-start).
+
+1. In your Makers workspace, open **Storage → PostgreSQL**. If prompted, request access and wait for approval.
+2. Select **Create database**, enter a name, choose a region and submit. The database alias is optional.
+3. Open the database, go to **Project bindings → Bind project** and select your eowarden project in the same workspace. Change the **variable prefix** from `MY_PG` to `NW_PG` and confirm the binding.
+
+In project settings, verify that Makers injected `NW_PG_URL` and `NW_PG_SECRET_KEY`. Add the following production variables, then redeploy after initializing the database in step 2.
 
 | Variable | Value |
 | --- | --- |
