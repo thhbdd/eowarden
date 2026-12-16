@@ -23,10 +23,10 @@
 .brand-wordmark {
   @apply block max-w-full;
   width: clamp(168px, 17vw, 224px);
-  aspect-ratio: 862 / 102;
-  background: #116ff9;
-  mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
-  -webkit-mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
+  aspect-ratio: 603 / 93;
+  background: #196ff5;
+  mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
+  -webkit-mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
 }
 
 .mobile-page-title {

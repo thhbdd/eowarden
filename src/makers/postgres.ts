@@ -76,7 +76,7 @@ class MakersDatabase {
     const payload = JSON.stringify(commands);
     const signature = await crypto.subtle.sign('HMAC', await this.signingKey, new TextEncoder().encode(payload));
     const { data, error } = await this.client.rpc('nw_execute', { payload, signature: bytesToHex(new Uint8Array(signature)) });
-    if (error) throw new Error('NodeWarden PostgreSQL request failed (' + (error.code ?? 'unknown') + ')');
+    if (error) throw new Error('eowarden PostgreSQL request failed (' + (error.code ?? 'unknown') + ')');
     return data as SqlResult<Row>[];
   }
 }

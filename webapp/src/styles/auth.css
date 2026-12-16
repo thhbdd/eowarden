@@ -360,10 +360,10 @@
 .not-found-wordmark {
   @apply block max-w-full;
   width: clamp(200px, 38vw, 330px);
-  aspect-ratio: 862 / 102;
-  background: #116ff9;
-  mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
-  -webkit-mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
+  aspect-ratio: 603 / 93;
+  background: #196ff5;
+  mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
+  -webkit-mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
 }
 
 .not-found-code {
@@ -472,10 +472,10 @@
 .standalone-brand-wordmark {
   @apply block max-w-full;
   width: clamp(200px, 30vw, 340px);
-  aspect-ratio: 862 / 102;
-  background: #116ff9;
-  mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
-  -webkit-mask: url('/nodewarden-wordmark.svg') center / contain no-repeat;
+  aspect-ratio: 603 / 93;
+  background: #196ff5;
+  mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
+  -webkit-mask: url('/eowarden-wordmark.svg') center / contain no-repeat;
 }
 
 .standalone-title {

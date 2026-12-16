@@ -1,7 +1,7 @@
 {
-  "name": "nodewarden",
+  "name": "eowarden",
   "version": "1.8.2",
-  "description": "Minimal Bitwarden-compatible server running on Cloudflare Workers",
+  "description": "Bitwarden-compatible vault for EdgeOne Makers",
   "author": "shuaiplus",
   "license": "LGPL-3.0",
   "main": "src/index.ts",

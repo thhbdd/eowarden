@@ -148,7 +148,7 @@ function ensureBackupBlobName(value: string): string {
 }
 
 function contentDispositionBackup(fileName: string | null | undefined): string {
-  const fallback = 'nodewarden_backup.zip';
+  const fallback = 'eowarden_backup.zip';
   const value = String(fileName || fallback)
     .replace(/[\\/\r\n"]/g, '_')
     .trim() || fallback;
@@ -1327,7 +1327,7 @@ export async function handleAdminImportBackup(request: Request, env: Env, actorU
     if (!checksumOk && !allowChecksumMismatch) {
       return errorResponse('Backup file checksum does not match its filename', 400);
     }
-    const imported = await runImportAndAudit(env, request, actorUser, archiveBytes, fileName || 'nodewarden_backup.zip', replaceExisting, {
+    const imported = await runImportAndAudit(env, request, actorUser, archiveBytes, fileName || 'eowarden_backup.zip', replaceExisting, {
       trigger: 'local',
       bytes: archiveBytes.byteLength,
       checksumMismatchAccepted: !checksumOk,

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 176 176">
+  <title>eowarden</title>
+  <defs>
+    <path id="e" fill-rule="evenodd" d="M68 41H21c2 8 8 12 16 12 7 0 12-3 16-8l14 9C61 64 50 70 36 70 15 70 0 55 0 35 0 15 15 0 35 0 55 0 69 14 69 35q0 3-1 6ZM21 28h28c-1-7-7-12-14-12S23 20 21 28Z"/>
+  </defs>
+  <g transform="translate(2 8)">
+    <path fill="#156BFA" d="M25 11Q25 6 30 6h112q5 0 5 5v41c0 48-20 80-61 102C45 132 25 100 25 52Z"/>
+    <path fill="#104DDC" d="M86 154c33-19 50-43 57-74l-94 37q14 22 37 37Z"/>
+    <use xlink:href="#e" fill="white" transform="translate(42 38) rotate(-12 40 39) scale(1.21)"/>
+    <path fill="#11C9B1" d="M25 76C10 88 1 102 6 113c7 17 52 10 96-6 44-17 74-41 68-56-2-6-10-9-23-9v7c7 0 11 2 11 5 2 8-27 26-62 39-40 15-74 21-78 13-2-4 1-10 10-18Z"/>
+  </g>
+</svg>
