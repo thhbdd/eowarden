@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="168" viewBox="0 0 812 168" role="img" aria-labelledby="title">
+  <title id="title">eowarden</title>
+  <defs>
+    <path id="e" fill-rule="evenodd" d="M68 41H21c2 8 8 12 16 12 7 0 12-3 16-8l14 9C61 64 50 70 36 70 15 70 0 55 0 35 0 15 15 0 35 0 55 0 69 14 69 35q0 3-1 6ZM21 28h28c-1-7-7-12-14-12S23 20 21 28Z"/>
+    <path id="bowl" fill-rule="evenodd" d="M70 68H51v-7c-5 6-12 9-20 9C13 70 0 55 0 35 0 15 15 0 35 0c21 0 35 14 35 35ZM35 51c9 0 15-7 15-16s-6-16-15-16-15 7-15 16 6 16 15 16Z"/>
+  </defs>
+  <g transform="translate(4 4)">
+    <path fill="#156BFA" d="M25 11Q25 6 30 6h112q5 0 5 5v41c0 48-20 80-61 102C45 132 25 100 25 52Z"/>
+    <path fill="#104DDC" d="M86 154c33-19 50-43 57-74l-94 37q14 22 37 37Z"/>
+    <use xlink:href="#e" fill="white" transform="translate(42 38) rotate(-12 40 39) scale(1.21)"/>
+    <path fill="#11C9B1" d="M25 76C10 88 1 102 6 113c7 17 52 10 96-6 44-17 74-41 68-56-2-6-10-9-23-9v7c7 0 11 2 11 5 2 8-27 26-62 39-40 15-74 21-78 13-2-4 1-10 10-18Z"/>
+  </g>
+  <g fill="#196FF5" transform="translate(199 52)">
+    <use xlink:href="#e"/>
+    <path fill-rule="evenodd" transform="translate(75)" d="M36 0C15 0 0 15 0 35s15 35 36 35 36-15 36-35S57 0 36 0Zm0 19c9 0 15 7 15 16s-6 16-15 16-15-7-15-16 6-16 15-16Z"/>
+    <path transform="translate(150)" d="M0 2h21l10 41 10-34C44-3 60-3 63 9l10 34L83 2h21L86 61c-4 12-22 12-26 0l-8-28-8 28c-4 12-22 12-26 0Z"/>
+    <use xlink:href="#bowl" x="256"/>
+    <path transform="translate(337)" d="M0 68V33C0 12 12 0 33 0q5 0 9 1v20q-4-1-9-1-13 0-13 15v33Z"/>
+    <path transform="translate(382)" fill-rule="evenodd" d="M50-23h20v58c0 21-14 35-35 35C15 70 0 55 0 35S13 0 32 0q11 0 18 7ZM35 51c9 0 15-7 15-16s-6-16-15-16-15 7-15 16 6 16 15 16Z"/>
+    <use xlink:href="#e" x="460"/>
+    <path transform="translate(537)" d="M0 68V32C0 12 13 0 33 0s33 12 33 32v36H46V34q0-15-13-15T20 34v34Z"/>
+  </g>
+</svg>
