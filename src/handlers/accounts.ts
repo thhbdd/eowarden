@@ -548,7 +548,6 @@ export async function handleUpdateProfile(request: Request, env: Env, userId: st
 // the user's preference.
 export async function handleSetVerifyDevices(request: Request, env: Env, userId: string): Promise<Response> {
   const storage = new StorageService(env.DB);
-  const auth = new AuthService(env);
   const user = await storage.getUserById(userId);
   if (!user) return errorResponse('User not found', 404);
 
@@ -1177,9 +1176,8 @@ export async function handleBootstrapTwoFactorYubiKeyConfig(request: Request, en
     return errorResponse('Yubico validation credentials are already configured.', 403);
   }
 
-  let credentials;
   if (user.role === 'admin') {
-    credentials = await requestYubicoApiCredentials(user.email, otp);
+    const credentials = await requestYubicoApiCredentials(user.email, otp);
     if (!credentials?.clientId || !credentials.secretKey) {
       return errorResponse('Unable to initialize Yubico validation credentials.', 400);
     }
@@ -1194,7 +1192,6 @@ export async function handleBootstrapTwoFactorYubiKeyConfig(request: Request, en
         initialized?.credentials ? 403 : 400
       );
     }
-    credentials = initialized.credentials;
   }
 
   await writeAuditEvent(storage, {

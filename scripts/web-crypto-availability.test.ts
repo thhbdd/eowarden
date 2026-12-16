@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { registerAccount } from '../webapp/src/lib/api/auth';
+import { createAuthedFetch, registerAccount } from '../webapp/src/lib/api/auth';
+import type { SessionState } from '../webapp/src/lib/types';
 import {
   requireWebCrypto,
   WebCryptoUnavailableError,
@@ -45,6 +46,21 @@ test('Web Crypto guard accepts a secure supported browser', () => {
     requireWebCrypto({ crypto: supportedCrypto, isSecureContext: true }),
     supportedCrypto
   );
+});
+
+test('a refresh response arriving after logout cannot restore the session', async (t) => {
+  let session: SessionState | null = { email: 'user@example.test', accessToken: 'expired', authMode: 'web-cookie' };
+  const request = createAuthedFetch(() => session, (next) => { session = next; });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url !== '/identity/connect/token') return new Response(null, { status: 401 });
+    session = null;
+    return Response.json({ access_token: 'refreshed', web_session: true });
+  });
+
+  const response = await request('/api/accounts/profile');
+  assert.equal(response.status, 401);
+  assert.equal(fetchMock.mock.callCount(), 2);
+  assert.equal(session, null);
 });
 
 test('registration returns an actionable error without contacting the backend', async () => {

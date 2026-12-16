@@ -1,3 +1,4 @@
+import { trimTrailing } from '../../shared/trim-trailing';
 import {
   BackupDestinationRecord,
   BackupDestinationType,
@@ -58,10 +59,7 @@ function encodePathSegments(path: string): string {
 }
 
 function trimSlashes(value: string): string {
-  let next = String(value || '');
-  while (next.startsWith('/')) next = next.slice(1);
-  while (next.endsWith('/')) next = next.slice(0, -1);
-  return next;
+  return trimTrailing(String(value || '').replace(/^\/+/, ''), '/');
 }
 
 function buildJoinedPath(...segments: string[]): string {
@@ -232,7 +230,7 @@ function ensureDestinationConfigReady(destination: BackupDestinationRecord): voi
 }
 
 function buildWebDavUrl(baseUrl: string, relativePath: string): string {
-  const trimmedBase = baseUrl.replace(/\/+$/, '');
+  const trimmedBase = trimTrailing(baseUrl, '/');
   const normalized = normalizeRelativePath(relativePath);
   return normalized ? `${trimmedBase}/${encodePathSegments(normalized)}` : trimmedBase;
 }
@@ -473,7 +471,7 @@ function isBucketHostedS3Endpoint(endpoint: URL, bucket: string): boolean {
 }
 
 function s3BucketBaseUrl(config: S3BackupDestination): URL {
-  const endpoint = new URL(config.endpoint.replace(/\/+$/, ''));
+  const endpoint = new URL(trimTrailing(config.endpoint, '/'));
   const bucket = config.bucket.trim();
 
   if (config.addressingStyle === 'virtual-hosted-style') {
@@ -482,11 +480,11 @@ function s3BucketBaseUrl(config: S3BackupDestination): URL {
     return endpoint;
   }
 
-  return new URL(`${endpoint.toString().replace(/\/+$/, '')}/${encodeURIComponent(bucket)}`);
+  return new URL(`${trimTrailing(endpoint.toString(), '/')}/${encodeURIComponent(bucket)}`);
 }
 
 function s3ObjectUrl(config: S3BackupDestination, objectKey: string): URL {
-  return new URL(`${s3BucketBaseUrl(config).toString().replace(/\/+$/, '')}/${encodePathSegments(objectKey)}`);
+  return new URL(`${trimTrailing(s3BucketBaseUrl(config).toString(), '/')}/${encodePathSegments(objectKey)}`);
 }
 
 function normalizeS3ObjectKey(config: S3BackupDestination, relativePath: string): string {
@@ -588,7 +586,7 @@ async function listS3Entries(config: S3BackupDestination, relativePath: string):
         : fullPrefix;
       const normalizedRelative = trimSlashes(relative);
       if (!normalizedRelative) continue;
-      const itemPath = normalizedRelative.replace(/\/+$/, '');
+      const itemPath = trimTrailing(normalizedRelative, '/');
       if ((parentPath(itemPath) || '') !== currentPath) continue;
       items.push({
         path: itemPath,

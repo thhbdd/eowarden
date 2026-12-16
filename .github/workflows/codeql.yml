@@ -5,14 +5,13 @@ on:
     branches:
       - "**"
 
-permissions:
-  contents: read
-  actions: read
-  security-events: write
-  packages: read
+permissions: {}
 
 jobs:
   analyze:
+    permissions:
+      contents: read
+      security-events: write
     name: CodeQL Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
 

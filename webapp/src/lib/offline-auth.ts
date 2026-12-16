@@ -1,4 +1,5 @@
-import { deriveLoginHashLocally, unlockVaultKey } from '@/lib/api/auth';
+import { cachedProfile, deriveLoginHashLocally, unlockVaultKey } from '@/lib/api/auth';
+import { createAuthCache } from './auth-cache';
 import type { Profile, SessionState, TokenSuccess } from '@/lib/types';
 
 const OFFLINE_UNLOCK_KEY = 'nodewarden.web.offline-unlock.v1';
@@ -18,10 +19,8 @@ function normalizeEmail(email: string | null | undefined): string {
 
 function stripOfflineProfile(profile: Profile): Profile {
   return {
-    ...profile,
+    ...cachedProfile(profile),
     email: normalizeEmail(profile.email),
-    key: '',
-    privateKey: null,
   };
 }
 
@@ -58,10 +57,9 @@ function parseRecord(raw: string | null): OfflineUnlockRecord | null {
   }
 }
 
-function readRecord(): OfflineUnlockRecord | null {
-  if (typeof localStorage === 'undefined') return null;
-  return parseRecord(localStorage.getItem(OFFLINE_UNLOCK_KEY));
-}
+const offlineCache = createAuthCache(OFFLINE_UNLOCK_KEY, parseRecord);
+const readRecord = offlineCache.read;
+export const restoreOfflineUnlockRecord = offlineCache.restore;
 
 export function hasOfflineUnlockRecord(email?: string | null): boolean {
   const record = readRecord();
@@ -92,7 +90,6 @@ export function saveOfflineUnlockRecord(args: {
   profileKey: string;
   kdfIterations: number;
 }): void {
-  if (typeof localStorage === 'undefined') return;
   const email = normalizeEmail(args.email || args.profile.email);
   const profileKey = String(args.profileKey || '').trim();
   const kdfIterations = Number(args.kdfIterations || 0);
@@ -105,15 +102,11 @@ export function saveOfflineUnlockRecord(args: {
     kdfIterations,
     savedAt: Date.now(),
   };
-  localStorage.setItem(OFFLINE_UNLOCK_KEY, JSON.stringify(record));
+  void offlineCache.save(record);
 }
 
 export function clearOfflineUnlockRecord(): void {
-  try {
-    localStorage.removeItem(OFFLINE_UNLOCK_KEY);
-  } catch {
-    // Ignore storage failures during logout cleanup.
-  }
+  void offlineCache.save(null);
 }
 
 export async function unlockOfflineVault(

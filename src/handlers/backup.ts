@@ -1,4 +1,5 @@
 import type { Env, User } from '../types';
+import { trimTrailing } from '../../shared/trim-trailing';
 import { errorResponse, jsonResponse } from '../utils/response';
 import {
   type BackupArchiveBundle,
@@ -137,7 +138,8 @@ function getBackupDestinationSummary(destination: BackupDestinationRecord | null
 }
 
 function ensureBackupBlobName(value: string): string {
-  const normalized = String(value || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const path = String(value || '').trim().replace(/\\/g, '/').replace(/^\/+/, '');
+  const normalized = trimTrailing(path, '/');
   if (!normalized) {
     throw new Error('Backup attachment blob is required');
   }

@@ -21,6 +21,7 @@ import type {
 import type { AccountPasskeyAssertion, AccountPasskeyPrfKeySet } from '../account-passkeys';
 import { recordNodeWardenReachable, recordNodeWardenUnreachable } from '../network-status';
 import { parseJson, type AuthedFetch, type SessionSetter } from './shared';
+import { createAuthCache } from '../auth-cache';
 
 const SESSION_KEY = 'nodewarden.web.session.v4';
 const PROFILE_SNAPSHOT_KEY = 'nodewarden.web.profile-snapshot.v1';
@@ -83,21 +84,6 @@ function guessDeviceName(): string {
   return `${browser} on ${os}`.slice(0, 128);
 }
 
-function getRememberTwoFactorToken(): string | null {
-  const token = (localStorage.getItem(TOTP_REMEMBER_TOKEN_KEY) || '').trim();
-  return token || null;
-}
-
-function saveRememberTwoFactorToken(token: string | undefined): void {
-  const normalized = String(token || '').trim();
-  if (!normalized) return;
-  localStorage.setItem(TOTP_REMEMBER_TOKEN_KEY, normalized);
-}
-
-function clearRememberTwoFactorToken(): void {
-  localStorage.removeItem(TOTP_REMEMBER_TOKEN_KEY);
-}
-
 function hasTwoFactorChallenge(error: TokenError): boolean {
   const providers = error.TwoFactorProviders ?? error.CustomResponse?.TwoFactorProviders;
   const providers2 = error.TwoFactorProviders2 ?? error.CustomResponse?.TwoFactorProviders2;
@@ -108,105 +94,70 @@ function hasTwoFactorChallenge(error: TokenError): boolean {
   return providers != null || providers2 != null;
 }
 
-export function loadSession(): SessionState | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SessionState> & Partial<PersistedSessionState>;
-    if (parsed.email && (parsed.accessToken || parsed.refreshToken)) {
-      const authMode = parsed.authMode === 'web-cookie' ? 'web-cookie' : 'token';
-      saveSession({ email: parsed.email, authMode });
-      return {
-        email: parsed.email,
-        authMode,
-      };
-    }
-    if (parsed.authMode === 'web-cookie' && parsed.email) {
-      return {
-        email: parsed.email,
-        authMode: 'web-cookie',
-      };
-    }
-    if (parsed.authMode === 'token' && parsed.email && !parsed.accessToken && !parsed.refreshToken) {
-      return {
-        email: parsed.email,
-        authMode: 'token',
-      };
-    }
-    return null;
-  } catch {
-    return null;
+function parseSession(raw: string): PersistedSessionState | null {
+  const parsed = JSON.parse(raw) as Partial<SessionState>;
+  if (!parsed?.email) return null;
+  if (parsed.authMode === 'web-cookie') return { email: parsed.email, authMode: 'web-cookie' };
+  if (parsed.authMode === 'token' || parsed.accessToken || parsed.refreshToken) {
+    return { email: parsed.email, authMode: 'token' };
   }
+  return null;
 }
 
-export function saveSession(session: SessionState | null): void {
-  if (!session) {
-    localStorage.removeItem(SESSION_KEY);
-    return;
-  }
-  const persisted: PersistedSessionState = {
-    email: session.email,
-    authMode: session.authMode === 'token' ? 'token' : 'web-cookie',
-  };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(persisted));
-}
-
-export function loadProfileSnapshot(email?: string | null): Profile | null {
-  try {
-    const raw = localStorage.getItem(PROFILE_SNAPSHOT_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Profile;
-    if (!parsed?.email) return null;
-    if (email && parsed.email !== email) return null;
-    const snapshot = stripProfileSecrets(parsed);
-    localStorage.setItem(PROFILE_SNAPSHOT_KEY, JSON.stringify(snapshot));
-    return snapshot;
-  } catch {
-    return null;
-  }
-}
-
-export function saveProfileSnapshot(profile: Profile | null): void {
-  if (!profile) return;
-  const nextSnapshot = stripProfileSecrets(profile);
-  try {
-    const rawExisting = localStorage.getItem(PROFILE_SNAPSHOT_KEY);
-    if (rawExisting) {
-      const existing = stripProfileSecrets(JSON.parse(rawExisting) as Profile);
-      if (
-        existing
-        && existing.email === nextSnapshot?.email
-        && existing.role === 'admin'
-        && nextSnapshot?.role !== 'admin'
-      ) {
-        localStorage.setItem(PROFILE_SNAPSHOT_KEY, JSON.stringify({
-          ...nextSnapshot,
-          role: 'admin',
-        }));
-        return;
-      }
-    }
-  } catch {
-    // Fall back to writing the normalized snapshot below.
-  }
-  localStorage.setItem(PROFILE_SNAPSHOT_KEY, JSON.stringify(nextSnapshot));
-}
-
-export function clearProfileSnapshot(): void {
-  localStorage.removeItem(PROFILE_SNAPSHOT_KEY);
-}
-
-export function stripProfileSecrets(profile: Profile | null): Profile | null {
-  if (!profile) return null;
+export function cachedProfile(profile: Profile): Profile {
   return {
     id: String(profile.id || ''),
     email: String(profile.email || ''),
     name: String(profile.name || ''),
     role: profile.role === 'admin' ? 'admin' : 'user',
+    key: '',
+  };
+}
+
+const sessionCache = createAuthCache(SESSION_KEY, parseSession);
+const profileCache = createAuthCache(PROFILE_SNAPSHOT_KEY, (raw) => {
+  const profile = JSON.parse(raw) as Profile;
+  return profile?.email ? cachedProfile(profile) : null;
+});
+const rememberCache = createAuthCache(TOTP_REMEMBER_TOKEN_KEY, (raw) => raw.trim() || null);
+
+export async function restoreAuthCaches(): Promise<void> {
+  await Promise.all([sessionCache.restore(), profileCache.restore(), rememberCache.restore()]);
+}
+
+export function loadSession(): SessionState | null {
+  return sessionCache.read();
+}
+
+export function saveSession(session: SessionState | null): void {
+  void sessionCache.save(session && {
+    email: session.email,
+    authMode: session.authMode === 'token' ? 'token' : 'web-cookie',
+  });
+}
+
+export function loadProfileSnapshot(email?: string | null): Profile | null {
+  const profile = profileCache.read();
+  return email && profile?.email !== email ? null : profile;
+}
+
+export function saveProfileSnapshot(profile: Profile | null): void {
+  if (!profile) return;
+  const snapshot = cachedProfile(profile);
+  if (loadProfileSnapshot(snapshot.email)?.role === 'admin') snapshot.role = 'admin';
+  void profileCache.save(snapshot);
+}
+
+export function clearProfileSnapshot(): void {
+  void profileCache.save(null);
+}
+
+export function stripProfileSecrets(profile: Profile | null): Profile | null {
+  if (!profile) return null;
+  return {
+    ...cachedProfile(profile),
     masterPasswordHint: profile.masterPasswordHint ?? null,
     publicKey: profile.publicKey ?? null,
-    key: '',
-    privateKey: null,
   };
 }
 
@@ -278,7 +229,7 @@ export async function loginWithPassword(
   body.set('deviceName', guessDeviceName());
   body.set('deviceType', '14');
 
-  const rememberedToken = options?.useRememberToken ? getRememberTwoFactorToken() : null;
+  const rememberedToken = options?.useRememberToken ? rememberCache.read() : null;
   if (rememberedToken) {
     body.set('twoFactorProvider', '5');
     body.set('twoFactorToken', rememberedToken);
@@ -300,9 +251,10 @@ export async function loginWithPassword(
   });
   const json = (await parseJson<TokenSuccess & TokenError>(resp)) || {};
   if (resp.ok) {
-    saveRememberTwoFactorToken((json as TokenSuccess).TwoFactorToken);
+    const token = (json as TokenSuccess).TwoFactorToken?.trim();
+    if (token) await rememberCache.save(token);
   } else if (rememberedToken && hasTwoFactorChallenge(json)) {
-    clearRememberTwoFactorToken();
+    await rememberCache.save(null);
   }
   if (!resp.ok) return json;
   return json;
@@ -542,15 +494,24 @@ export function createAuthedFetch(getSession: () => SessionState | null, setSess
     if (resp.status !== 401 || (!session.refreshToken && session.authMode !== 'web-cookie')) return resp;
 
     const latest = getSession();
-    if (latest?.accessToken && latest.accessToken !== session.accessToken) {
+    if (!latest || latest.email !== session.email) return resp;
+    if (latest.accessToken && latest.accessToken !== session.accessToken) {
       const latestHeaders = new Headers(init.headers || {});
       latestHeaders.set('Authorization', `Bearer ${latest.accessToken}`);
       resp = await retryableRequest(latestHeaders);
       if (resp.status !== 401) return resp;
     }
 
-    const refreshSource = latest || session;
+    const refreshSource = latest;
     const refreshed = await refreshAccessTokenOnce(refreshSource);
+    const active = getSession();
+    if (!active || active.email !== refreshSource.email) return resp;
+    if (active !== refreshSource) {
+      if (!active.accessToken || active.accessToken === refreshSource.accessToken) return resp;
+      const retryHeaders = new Headers(headers);
+      retryHeaders.set('Authorization', `Bearer ${active.accessToken}`);
+      return retryableRequest(retryHeaders);
+    }
     if (!refreshed.ok) {
       if (refreshed.transient) {
         throw new Error(refreshed.error || t('txt_session_refresh_failed'));
@@ -566,7 +527,6 @@ export function createAuthedFetch(getSession: () => SessionState | null, setSess
       authMode: refreshed.token.web_session ? 'web-cookie' : (refreshSource.authMode || 'token'),
     };
     setSession(nextSession);
-    saveSession(nextSession);
 
     const retryHeaders = new Headers(init.headers || {});
     retryHeaders.set('Authorization', `Bearer ${nextSession.accessToken}`);

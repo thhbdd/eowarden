@@ -681,6 +681,7 @@ export default function ImportPage({ onImport, onImportEncryptedRaw, accountKeys
         masterPassword,
       });
       onNotify('success', t('txt_export_completed'));
+      setExportAuthDialogOpen(false);
     } catch (error) {
       const message = error instanceof Error ? error.message : t('txt_export_failed');
       onNotify('error', message);
@@ -697,10 +698,7 @@ export default function ImportPage({ onImport, onImportEncryptedRaw, accountKeys
       return;
     }
     await runExportWithMasterPassword(masterPassword);
-    if (!isExporting) {
-      setExportAuthPassword('');
-      setExportAuthDialogOpen(false);
-    }
+    setExportAuthPassword('');
   }
 
   function handleExport() {

@@ -12,6 +12,7 @@ import type {
   WebAuthnPrfDecryptionOption,
 } from '../types';
 import { base64UrlToBytes, bytesToBase64Url } from './passkey';
+import { trimTrailing } from '../../shared/trim-trailing';
 import { getConfiguredWebAuthnAllowedOrigins } from './origins';
 
 const ACCOUNT_PASSKEY_TOKEN_TYPE = 'nodewarden.account-passkey.challenge.v1';
@@ -68,7 +69,8 @@ function uuidToDotNetGuidBytes(value: string): Uint8Array | null {
 }
 
 function normalizeWebAuthnBase64(value: unknown): string {
-  return String(value || '').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  const base64 = String(value || '').replace(/\+/g, '-').replace(/\//g, '_');
+  return trimTrailing(base64, '=');
 }
 
 async function importHmacKey(secret: string): Promise<CryptoKey> {

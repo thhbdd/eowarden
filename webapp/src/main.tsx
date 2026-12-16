@@ -2,6 +2,8 @@ import { render } from 'preact';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { initI18n } from './lib/i18n';
+import { restoreAuthCaches } from './lib/api/auth';
+import { restoreOfflineUnlockRecord } from './lib/offline-auth';
 import { registerNodeWardenServiceWorker } from './lib/pwa';
 import './tailwind.css';
 
@@ -27,7 +29,7 @@ function renderApp(): void {
   );
 }
 
-void initI18n().finally(() => {
+void Promise.all([initI18n(), restoreAuthCaches(), restoreOfflineUnlockRecord()]).finally(() => {
   renderApp();
   registerNodeWardenServiceWorker();
 });
