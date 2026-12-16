@@ -1,12 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Project Wiki/ 项目文档
-    url: https://nodewarden.app
-    about: |
-      Please check the documentation for common questions and troubleshooting steps.
-      请先查看文档，常见问题和排查步骤可能已经覆盖了你的问题。
-  - name: Project Discussions / 讨论区
-    url: https://github.com/shuaiplus/nodewarden/discussions
-    about: |
-      For general questions, feature discussions, or if you're not sure which template to use, please post in the Discussions section.
-      如果你有一般性问题、功能讨论，或者不确定使用哪个模板，请在讨论区发帖。
+  - name: eowarden deployment guide / 部署指南
+    url: https://github.com/wxory/eowarden#deploy-on-edgeone-makers
+    about: EdgeOne Makers setup, PostgreSQL and custom domains / 项目部署、数据库绑定与自定义域名
+  - name: eowarden security policy / 安全政策
+    url: https://github.com/wxory/eowarden/security/policy
+    about: Read this before reporting a vulnerability. / 报告漏洞前请先阅读安全政策。

@@ -1,0 +1,16 @@
+name: Security contact request / 安全联系请求
+description: Ask for a private channel to report a vulnerability. / 申请私下沟通渠道。
+title: "[Security] Request for a private reporting channel"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Keep the title as written and share details only after a maintainer arranges a private channel.
+        **此 Issue 公开可见。** 请使用预填标题，等维护者提供私下沟通渠道后再发送漏洞详情。
+  - type: checkboxes
+    id: contact
+    attributes:
+      label: Contact request / 联系请求
+      options:
+        - label: Please provide a private reporting channel. / 请提供私下报告漏洞的渠道。
+          required: true

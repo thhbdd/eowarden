@@ -1,24 +1,23 @@
-# Contributing to NodeWarden
+# Contributing to eowarden
 
-Thanks for taking the time to improve NodeWarden.
+eowarden is a Bitwarden-compatible password vault for EdgeOne Makers. Cloud
+Functions serve the API, PostgreSQL stores vault records, and Blob stores
+encrypted attachments and Send files.
 
-NodeWarden is a Bitwarden-compatible server with a custom web vault, Cloudflare
-Workers/D1 storage, attachment storage, imports/exports, and scheduled backups.
-Small changes can affect official clients, backups, migrations, or locale files,
-so please keep changes focused and check the related parts of the project.
+Start with the [deployment guide](./README.md#deploy-on-edgeone-makers)
+or [中文部署指南](./README_ZH.md#部署到-edgeone-makers). For suspected
+vulnerabilities, follow the [security policy](./SECURITY.md) before sharing details.
 
 ## Before Opening an Issue
 
-For bug reports, include enough detail for someone else to reproduce the problem:
+Search [eowarden issues](https://github.com/wxory/eowarden/issues) first.
+For a new bug report, include the following details.
 
 - The client or browser you used.
 - The page, API route, or action that failed.
-- Screenshots, logs, or the exact error message.
-- Whether the problem happened after sync, import, export, restore, upgrade, or
-  a fresh deployment.
-
-Please do not report NodeWarden-specific problems to the official Bitwarden
-team. This project is independent from Bitwarden.
+- The deployed commit and steps to reproduce using test data.
+- Whether the problem started after an upgrade, a fresh deployment, or a domain change.
+- The exact error message, with credentials, invitation codes and vault data removed.
 
 ## Pull Request Guidelines
 
@@ -39,20 +38,23 @@ these areas, check the related files before calling the work complete.
 
 ### Database Changes
 
-Runtime schema lives in `src/services/storage-schema.ts`. The initial D1 schema
-lives in `migrations/0001_init.sql`.
+The runtime schema lives in `src/services/storage-schema.ts`. The initial
+schema in `migrations/0001_init.sql` needs the [PostgreSQL preparation
+steps](./README.md#2-initialize-postgresql) before use on Makers.
 
 If you add or change a table, column, or index:
 
 - Update both schema files.
 - Bump `STORAGE_SCHEMA_VERSION` in `src/services/storage.ts`.
+- Check SQL compatibility in `src/makers/postgres.ts` and the permissions
+  in `migrations/makers.sql`. Document any steps for existing databases.
 - Decide whether the data should be included in instance backup.
 
 ### Backup And Restore
 
-Backup export and restore are whitelist-based. This protects old backups from
-breaking when fields are removed and prevents transient or secret runtime data
-from being exported by accident.
+Makers supports manual backup export. Full server restore and scheduled
+backups are pending. Keep the export and import field lists explicit so
+backups exclude transient data and runtime secrets.
 
 When adding persistent data, check:
 
@@ -119,31 +121,24 @@ For new locales, update:
 
 ## Recommended Checks
 
-Use the Node.js version in `.node-version` for local and Cloudflare builds.
-Cloudflare Pages and Workers Builds read this file automatically. If a project
-sets `NODE_VERSION` in its dashboard, keep it aligned with this file.
-
-When regenerating the lockfile, use a directory without `node_modules` and
-verify `npm ci` with npm 10.9.2, the version used by Cloudflare's build image.
-Include optional dependencies so the lockfile also covers native and WASM
-dependencies on other platforms.
-
-For most backend or shared changes:
+Use the Node.js version in [.node-version](./.node-version) and install
+dependencies with `npm ci`. The Makers build produces both the web vault
+and the Cloud Functions handler.
 
 ```sh
 npx tsc -p tsconfig.json --noEmit
-npm run build
+npm run build:makers
 ```
 
-For webapp text or locale changes:
+For web vault text or locale changes, also run the following checks.
 
 ```sh
 npm run i18n:validate
 npx tsc -p webapp/tsconfig.json --noEmit
-npm run build
 ```
 
-For documentation-only changes:
+For vault or sync changes, run `npm run test:vault-compatibility`.
+For documentation-only changes, check the diff.
 
 ```sh
 git diff --check

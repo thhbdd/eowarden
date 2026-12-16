@@ -1,76 +1,27 @@
-# Security Policy
+# eowarden security policy
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-Thank you for helping keep NodeWarden safe.
+Keep vulnerability details private. Start from the [eowarden security page](https://github.com/wxory/eowarden/security). If GitHub shows **Report a vulnerability**, use it to send a private report.
 
-Please **do not report security vulnerabilities through public GitHub issues, discussions, pull requests, or chat groups**.
+Otherwise, open a [security contact request](https://github.com/wxory/eowarden/issues/new?template=security_contact.yml). This request is **public**. Use the prefilled title and request a private channel. Wait for a repository maintainer to arrange one before sharing any technical details.
 
-Use GitHub Private Vulnerability Reporting instead:
+Keep vulnerability details out of public issues, pull requests, screenshots and logs until a fix or mitigation is available.
 
-1. Open the NodeWarden repository on GitHub.
-2. Go to **Security and quality**.
-3. Click **Report a vulnerability**.
-4. Submit the report privately.
+## What to share privately
 
-NodeWarden is independent from Bitwarden. Please do not report NodeWarden-specific issues to the official Bitwarden team.
+- The eowarden commit, affected client or browser, and relevant EdgeOne Makers configuration.
+- The affected feature, expected behavior, observed behavior and potential impact.
+- Reproduction steps using test accounts and synthetic data.
 
-## What to Include
-
-Please include as much detail as possible:
-
-* A clear description of the vulnerability.
-* Steps to reproduce.
-* Affected version, commit, or deployment method.
-* Affected area, such as login, sync, vault data, attachments, Send, import/export, backup/restore, Passkey, WebAuthn, or API routes.
-* Expected behavior and actual behavior.
-* Security impact, such as authentication bypass, authorization bypass, replay, cross-user access, token misuse, data leakage, or secret exposure.
-* Proof of concept, logs, screenshots, or request examples, if safe to share privately.
-
-Please redact real passwords, tokens, private keys, recovery keys, vault data, and other secrets before submitting.
+Remove master passwords, vault contents, tokens, recovery codes, database credentials, signing keys and private Send links from all examples.
 
 ## Scope
 
-Security reports are welcome for issues affecting NodeWarden itself, including:
+Reports can cover the web vault, Cloud Functions, authentication, passkeys, two-step login, session handling, account isolation, sync, imports, exports and backups. Reports about PostgreSQL permissions, Blob access, attachments, Send and custom domains are welcome when eowarden code, defaults or deployment instructions contribute to the problem.
 
-* Authentication and session handling.
-* User authorization and cross-user access.
-* Vault data, cipher sync, attachments, and Send.
-* Import, export, backup, and restore.
-* Passkey, WebAuthn, and two-factor authentication.
-* Secret handling and provider credentials.
-* Cloudflare Workers, D1, R2, KV, WebDAV, or S3 behavior caused by NodeWarden code or documentation.
+Please use a deployment you control for testing. Report issues specific to a third-party service directly to its provider.
 
-## Out of Scope
+## Updates and disclosure
 
-The following are usually out of scope:
-
-* Issues only affecting third-party services or user infrastructure.
-* Misconfigured personal deployments not caused by NodeWarden defaults.
-* Social engineering or phishing.
-* Denial-of-service testing.
-* Scanner-only reports without a practical exploit path.
-* Reports that only mention outdated dependencies without showing real impact.
-
-## Response
-
-NodeWarden is maintained on a best-effort basis.
-
-We aim to acknowledge valid private reports within 72 hours, investigate the issue, and release a fix or mitigation when appropriate.
-
-Please do not publicly disclose vulnerability details before a fix or mitigation is available.
-
-## Supported Versions
-
-Security fixes are generally provided for the latest release and the latest code on the default branch.
-
-| Version        | Supported              |
-| -------------- | ---------------------- |
-| Latest release | Yes                    |
-| `main` branch  | Yes                    |
-| Older releases | Best effort            |
-| Modified forks | Not directly supported |
-
-## Rewards
-
-NodeWarden does not currently operate a paid bug bounty program.
+The [main branch](https://github.com/wxory/eowarden/tree/main) is the reference for security fixes. For older or modified deployments, include the exact commit and any relevant local changes in the private report. Coordinate disclosure with the maintainers so users have time to apply a fix or mitigation.
