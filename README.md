@@ -27,11 +27,11 @@ This port supports manual backup export. Scheduled backups, full server restores
 
 ## Deploy on EdgeOne Makers
 
-You need a Makers project with Cloud Functions, PostgreSQL and Blob access. Use a **dedicated database**. The [Makers migration](./migrations/makers.sql) changes permissions on all tables in the `public` schema.
+You need a Makers project with Cloud Functions, PostgreSQL and Blob access. Use a **dedicated database**. The [Makers migration](./db/migrations/0002_makers.sql) changes permissions on all tables in the `public` schema.
 
 ### 1. Connect the repository and Makers PostgreSQL
 
-Fork this repository and connect the fork to your Makers project. Select `main` for production. [edgeone.json](./edgeone.json) sets the build command to `npm run build:makers` and the output directory to `dist`.
+Fork this repository and connect the fork to your Makers project. Select `main` for production. [edgeone.json](./edgeone.json) sets the build command to `npm run build:makers`, the output directory to `dist`, and the PostgreSQL migration directory to `db/migrations`.
 
 eowarden can use the PostgreSQL database managed by Makers. Cloud Functions access it through the HTTPS Data API. See the [official Makers PostgreSQL quick start](https://makers.edgeone.link/document/postgresql-quick-start).
 
@@ -39,7 +39,7 @@ eowarden can use the PostgreSQL database managed by Makers. Cloud Functions acce
 2. Select **Create database**, enter a name, choose a region and submit. The database alias is optional.
 3. Open the database, go to **Project bindings → Bind project** and select your eowarden project in the same workspace. Change the **variable prefix** from `MY_PG` to `NW_PG` and confirm the binding.
 
-In project settings, verify that Makers injected `NW_PG_URL` and `NW_PG_SECRET_KEY`. Add the following production variables, then redeploy after initializing the database in step 2.
+In project settings, verify that Makers injected `NW_PG_URL` and `NW_PG_SECRET_KEY`. Add the following production variables. The next deployment applies them and runs the database migrations described in step 2.
 
 | Variable | Value |
 | --- | --- |
@@ -52,9 +52,12 @@ Run `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex')
 
 ### 2. Initialize PostgreSQL
 
-1. In a local copy of [0001_init.sql](./migrations/0001_init.sql), remove the opening `PRAGMA` line and replace each `INTEGER` type with `BIGINT`. Run the resulting SQL in the database SQL editor.
-2. Run [makers.sql](./migrations/makers.sql) to install the signed `nw_execute` function and its permissions.
-3. Replace `<NW_DATABASE_SIGNING_KEY>` below with the same 64 hex characters used in the production variable. Run the statement once in the SQL editor.
+The first deployment initializes the schema. With the `NW_PG` binding in place, Makers runs the idempotent files in [db/migrations](./db/migrations) in order as the database owner:
+
+1. [0001_schema.sql](./db/migrations/0001_schema.sql) creates the tables and indexes. It is the PostgreSQL-ready form of [0001_init.sql](./migrations/0001_init.sql).
+2. [0002_makers.sql](./db/migrations/0002_makers.sql) adds the Makers-specific columns and tables, installs the signed `nw_execute` function, and sets its permissions.
+
+Wait for the deployment to finish and check that both migrations were applied. Then replace `<NW_DATABASE_SIGNING_KEY>` below with the same 64 hex characters used in the production variable, and run the statement once in the database SQL editor. Do not commit the real key.
 
 ```sql
 INSERT INTO public.nw_database_signing_key (singleton, key_value)
@@ -62,9 +65,11 @@ VALUES (TRUE, decode('<NW_DATABASE_SIGNING_KEY>', 'hex'))
 ON CONFLICT (singleton) DO NOTHING;
 ```
 
+This is the only manual database statement. If you prefer to initialize the database yourself, run the two files from `db/migrations` in order in the SQL editor before running the key statement.
+
 ### 3. Register and connect
 
-Deploy the configured project. Open `/api/config` on your public domain and check that `environment.vault` matches the origin in your browser. Register the first account with `FIRST_ADMIN_INVITE_CODE`. That account becomes the administrator.
+After the deployment and key setup above, open `/api/config` on your public domain and check that `environment.vault` matches the origin in your browser. Register the first account with `FIRST_ADMIN_INVITE_CODE`. That account becomes the administrator.
 
 In a Bitwarden client, select **Self-hosted** and enter the same origin as the server URL. If registration returns `Forbidden origin` after a domain change, update `NODEWARDEN_PUBLIC_ORIGIN` and redeploy.
 

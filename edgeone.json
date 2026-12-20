@@ -1,6 +1,11 @@
 {
   "buildCommand": "npm run build:makers",
   "outputDirectory": "dist",
+  "integrations": {
+    "postgres": {
+      "migrations": "db/migrations"
+    }
+  },
   "cloudFunctions": {
     "includeFiles": ["build/makers-handler.mjs"]
   },

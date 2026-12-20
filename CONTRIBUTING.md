@@ -38,16 +38,23 @@ these areas, check the related files before calling the work complete.
 
 ### Database Changes
 
-The runtime schema lives in `src/services/storage-schema.ts`. The initial
-schema in `migrations/0001_init.sql` needs the [PostgreSQL preparation
-steps](./README.md#2-initialize-postgresql) before use on Makers.
+The runtime D1 schema lives in `src/services/storage-schema.ts`, and the
+initial D1 schema lives in `migrations/0001_init.sql`. Makers PostgreSQL uses
+the generated migrations in `db/migrations`, which the platform applies
+automatically on deployment. `migrations/makers.sql` holds the
+PostgreSQL-specific objects and permissions.
 
 If you add or change a table, column, or index:
 
 - Update both schema files.
 - Bump `STORAGE_SCHEMA_VERSION` in `src/services/storage.ts`.
 - Check SQL compatibility in `src/makers/postgres.ts` and the permissions
-  in `migrations/makers.sql`. Document any steps for existing databases.
+  in `migrations/makers.sql`. Put PostgreSQL-specific objects and grants in
+  `migrations/makers.sql`. Document any steps for existing databases.
+- Run `npm run migrations:makers` and commit the regenerated files in
+  `db/migrations`. Do not edit those files directly. Each generated file must
+  stay within Makers' 10,000-character limit per SQL call; split the migration
+  if the generator reports that the limit is exceeded.
 - Decide whether the data should be included in instance backup.
 
 ### Backup And Restore
@@ -128,6 +135,14 @@ and the Cloud Functions handler.
 ```sh
 npx tsc -p tsconfig.json --noEmit
 npm run build:makers
+```
+
+For database schema or Makers migration changes, also run the following check.
+It verifies that `db/migrations` matches its sources and that each file fits the
+Makers SQL size limit.
+
+```sh
+npm run test:makers-migrations
 ```
 
 For web vault text or locale changes, also run the following checks.
